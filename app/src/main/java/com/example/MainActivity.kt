@@ -16,6 +16,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.ui.Screens
+import com.example.ui.components.StarsBackground
 import com.example.ui.screens.GameScreen
 import com.example.ui.screens.LeaderboardScreen
 import com.example.ui.screens.MenuScreen
@@ -45,7 +46,7 @@ class MainActivity : ComponentActivity() {
                     Box(modifier = Modifier.fillMaxSize()) {
                         val navController = rememberNavController()
                         val soundEnabled by viewModel.soundEnabled.collectAsState()
-
+                        
                         // Background with stars
                         com.example.ui.components.StarsBackground()
 

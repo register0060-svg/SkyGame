@@ -52,17 +52,22 @@ fun GameScreen(viewModel: GameViewModel, navController: NavController) {
     }
 
     // Shake animation for mistakes
-    var shakeOffset by remember { mutableFloatStateOf(0f) }
+    val shakeAnim = remember { Animatable(0f) }
     LaunchedEffect(state.mistakes) {
         if (state.mistakes > 0) {
-            val startTime = withFrameNanos { it }
-            do {
-                val playTimeNanos = withFrameNanos { it } - startTime
-                val playTimeMs = playTimeNanos / 1_000_000L
-                val progress = playTimeMs / 400f
-                shakeOffset = java.lang.Math.sin(progress * java.lang.Math.PI * 4).toFloat() * 10f
-            } while (playTimeNanos < 400_000_000L)
-            shakeOffset = 0f
+            shakeAnim.snapTo(0f)
+            shakeAnim.animateTo(
+                targetValue = 0f,
+                animationSpec = keyframes {
+                    durationMillis = 400
+                    0f at 0
+                    -10f at 60
+                    10f at 140
+                    -10f at 220
+                    10f at 300
+                    0f at 400
+                }
+            )
         }
     }
 
@@ -177,7 +182,7 @@ fun GameScreen(viewModel: GameViewModel, navController: NavController) {
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .graphicsLayer { translationX = shakeOffset },
+                .graphicsLayer { translationX = shakeAnim.value },
             contentAlignment = Alignment.Center
         ) {
             if (state.mode.isChaos) {
@@ -323,7 +328,8 @@ fun ChaosField(state: GameState, viewModel: GameViewModel) {
             val props = state.cellProps.getOrNull(index)
             
             // Jittered positioning based on grid approach
-            val cols = Math.ceil(Math.sqrt(state.mode.numbersCount.toDouble() * (screenWidth.value / screenHeight.value))).toInt().coerceAtLeast(1)
+            val totalAspect = maxOf(0.1f, screenWidth.value) / maxOf(0.1f, screenHeight.value)
+            val cols = Math.ceil(Math.sqrt(state.mode.numbersCount.toDouble() * totalAspect)).toInt().coerceAtLeast(1)
             val rows = Math.ceil(state.mode.numbersCount.toDouble() / cols).toInt().coerceAtLeast(1)
             
             val cw = screenWidth.value / cols

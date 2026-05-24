@@ -61,8 +61,9 @@ fun StarsBackground(modifier: Modifier = Modifier) {
     }
 
     Canvas(modifier = modifier.fillMaxSize()) {
-        width = size.width
-        height = size.height
+        val current = time // read time to animate
+        val canvasWidth = size.width
+        val canvasHeight = size.height
         
         stars.forEach { star ->
             star.alpha += star.dAlpha
@@ -70,14 +71,14 @@ fun StarsBackground(modifier: Modifier = Modifier) {
                 star.dAlpha *= -1f
             }
             star.y += star.vy
-            if (star.y > height) {
+            if (star.y > canvasHeight) {
                 star.y = 0f
             }
             
             drawCircle(
                 color = star.color.copy(alpha = star.alpha.coerceIn(0f, 1f) * 0.6f),
                 radius = star.radius,
-                center = Offset(star.x * width, star.y) // using relative width x initially, then fixed x? 
+                center = Offset(star.x * canvasWidth, star.y) // using relative width x initially, then fixed x? 
                 // wait, if x is relative, it will scale. Let's just fix it.
             )
             // Wait, we need to correct X. If initialized with random 0..1, multiply by width.
